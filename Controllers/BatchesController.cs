@@ -56,6 +56,32 @@ public class BatchesController : ControllerBase
         catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
     }
 
+    // POST /api/batches/{id}/checkout
+    // { "status": "paid", "givenAmount": 500, "paymentMethod": "Cash", "returnedAmount": 50, "discountAmount": 0, "discountPercent": 0 }
+    [HttpPost("{id:long}/checkout")]
+    public async Task<IActionResult> Checkout(long id, BatchUpsertDto dto)
+    {
+        try
+        {
+            // Force status to "paid" regardless of input to ensure correct flow
+            var forced = new BatchUpsertDto(
+                Status: "paid",
+                GivenAmount: dto.GivenAmount,
+                PaymentMethod: dto.PaymentMethod,
+                DiscountAmount: dto.DiscountAmount,
+                DiscountPercent: dto.DiscountPercent,
+                ReturnedAmount: dto.ReturnedAmount
+            );
+
+            var res = await _svc.UpdateStatusAsync(id, forced);
+            return Ok(res);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     // GET /api/batches
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] DateTime? date) =>

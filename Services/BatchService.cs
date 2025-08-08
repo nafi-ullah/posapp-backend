@@ -167,14 +167,13 @@ public class BatchService : IBatchService
 
             var given = dto.GivenAmount ?? 0m;
             var method = Enum.TryParse<PaymentMethod>(dto.PaymentMethod ?? "", true, out var pm) ? pm : PaymentMethod.Cash;
-            var returned = Math.Max(0, given - payable);
+            var returned = dto.ReturnedAmount ?? Math.Max(0, given - payable);
 
             // Compose checkout request from items
             var items = batch.Items.Select(i => new Dtos.CheckoutItemDto(i.Barcode, i.Qty, i.UnitPrice)).ToList();
 
-            using var tx = await _db.Database.BeginTransactionAsync();
-
             // Call existing checkout to insert Sales + deduct stock atomically
+            // CheckoutAsync manages its own transaction, so we don't need to wrap it
             var receipt = await _checkout.CheckoutAsync(new Dtos.CheckoutRequest(0, items)); // CashierId 0 or pass real
 
             // Save payment meta into batch
@@ -187,10 +186,10 @@ public class BatchService : IBatchService
             batch.UpdatedAt = now;
 
             await _db.SaveChangesAsync();
-            await tx.CommitAsync();
 
             // reload with products
             batch = await _db.Batches.Include(x => x.Items).ThenInclude(i => i.Product)
+                                     .Include(x => x.Product)
                                      .SingleAsync(x => x.Id == batchId);
             return Map(batch);
         }

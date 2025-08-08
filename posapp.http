@@ -33,3 +33,17 @@ Content-Type: application/json
 }
 
 ###
+
+# Checkout a batch
+POST {{posapp_HostAddress}}/api/batches/1/checkout
+Content-Type: application/json
+
+{
+  "givenAmount": 1000,
+  "paymentMethod": "Cash",
+  "returnedAmount": 750,
+  "discountAmount": 0,
+  "discountPercent": 0
+}
+
+###

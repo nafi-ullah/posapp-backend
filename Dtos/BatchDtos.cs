@@ -5,7 +5,8 @@ public record BatchUpsertDto(
     decimal? GivenAmount,          // only on "paid"
     string? PaymentMethod,         // CASH|CARD|BKASH|NAGAD
     decimal? DiscountAmount,
-    decimal? DiscountPercent
+    decimal? DiscountPercent,
+    decimal? ReturnedAmount        // optional; if null, server computes
 );
 
 public record BatchAddItemDto(string Barcode, decimal Qty, decimal? UnitPrice);
