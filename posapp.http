@@ -1,0 +1,6 @@
+@posapp_HostAddress = http://localhost:5082
+
+GET {{posapp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
