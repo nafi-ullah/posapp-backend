@@ -22,5 +22,7 @@ public record BatchResponse(
     decimal GivenAmount,
     string PaymentMethod,
     decimal ReturnedAmount,
+    long? ProductId,               // Latest product added to the batch
+    string? ProductName,           // Name of the latest product added
     IEnumerable<object> Items
 );

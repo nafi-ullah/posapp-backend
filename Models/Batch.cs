@@ -17,6 +17,10 @@ public class Batch
 
     public BatchStatus Status { get; set; } = BatchStatus.Created;
 
+    // Track the latest product added to this batch
+    public long? ProductId { get; set; }
+    public Product? Product { get; set; }
+
     // money fields (captured at payment time)
     public decimal GivenAmount { get; set; }      // money received
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.None;

@@ -53,6 +53,12 @@ public class AppDbContext : DbContext
             .Property(x => x.PaymentMethod)
             .HasConversion<string>();
 
+        // Add relationship for Batch.ProductId
+        b.Entity<Batch>()
+            .HasOne(x => x.Product)
+            .WithMany()
+            .HasForeignKey(x => x.ProductId)
+            .IsRequired(false); // Allow null since it's optional
 
         b.Entity<BatchItem>()
                 .HasOne(i => i.Batch)

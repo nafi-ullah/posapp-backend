@@ -49,6 +49,9 @@ namespace posapp.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("ProductId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("ReturnedAmount")
                         .HasColumnType("TEXT");
 
@@ -63,6 +66,8 @@ namespace posapp.Migrations
 
                     b.HasIndex("BatchCode")
                         .IsUnique();
+
+                    b.HasIndex("ProductId");
 
                     b.ToTable("Batches");
                 });
@@ -210,6 +215,15 @@ namespace posapp.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("posapp.Models.Batch", b =>
+                {
+                    b.HasOne("posapp.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("posapp.Models.BatchItem", b =>

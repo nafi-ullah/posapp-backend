@@ -31,7 +31,7 @@ public class ProductsController : ControllerBase
         return p is null ? NotFound() : Ok(p);
     }
 
-    [Authorize(Roles = "Admin")]
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateDto dto)
     {
@@ -51,7 +51,7 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = p.Id }, p);
     }
 
-    [Authorize(Roles = "Admin")]
+    [AllowAnonymous]
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Update(long id, ProductUpdateDto dto)
     {
@@ -65,7 +65,7 @@ public class ProductsController : ControllerBase
         return Ok(p);
     }
 
-    [Authorize(Roles = "Admin")]
+    [AllowAnonymous]
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id)
     {

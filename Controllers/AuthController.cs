@@ -40,6 +40,16 @@ public class AuthController : ControllerBase
             signingCredentials: creds);
 
         var jwt = new JwtSecurityTokenHandler().WriteToken(token);
-        return Ok(new TokenDto(jwt));
+        
+        // Return user information along with the token
+        var response = new LoginResponseDto(
+            AccessToken: jwt,
+            UserId: user.Id,
+            Username: user.Username,
+            Role: user.Role.ToString(),
+            IsActive: user.IsActive
+        );
+        
+        return Ok(response);
     }
 }

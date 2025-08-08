@@ -42,6 +42,8 @@ public class BatchService : IBatchService
             b.GivenAmount,
             b.PaymentMethod.ToString(),
             b.ReturnedAmount,
+            b.ProductId,
+            b.Product?.Name,
             b.Items.Select(i => new
             {
                 i.Id,
@@ -65,6 +67,7 @@ public class BatchService : IBatchService
         _db.Batches.Add(batch);
         await _db.SaveChangesAsync();
         return Map(await _db.Batches.Include(x => x.Items).ThenInclude(i => i.Product)
+                                    .Include(x => x.Product)
                                     .SingleAsync(x => x.Id == batch.Id));
     }
 
@@ -73,8 +76,9 @@ public class BatchService : IBatchService
         var batch = await _db.Batches.Include(x => x.Items).SingleOrDefaultAsync(x => x.Id == batchId)
                     ?? throw new InvalidOperationException("Batch not found");
 
-        if (batch.Status is BatchStatus.Paid or BatchStatus.Cancelled)
-            throw new InvalidOperationException("Cannot add items to a paid/cancelled batch");
+        // Only allow adding items to batches with status "Created"
+        if (batch.Status != BatchStatus.Created)
+            throw new InvalidOperationException("Can only add items to batches with status 'Created'");
 
         var product = await _db.Products.SingleOrDefaultAsync(p => p.Barcode == item.Barcode)
                       ?? throw new InvalidOperationException($"Product not found: {item.Barcode}");
@@ -102,13 +106,16 @@ public class BatchService : IBatchService
             existing.LineTotal = Math.Round(existing.UnitPrice * existing.Qty, 2);
         }
 
-        batch.Status = BatchStatus.Add; // mark as building
+        // Update the batch with the latest product ID
+        batch.ProductId = product.Id;
         batch.UpdatedAt = DateTime.UtcNow;
+        // Keep status as "Created" - don't change to "Add"
 
         await _db.SaveChangesAsync();
 
         // reload with products for response
         batch = await _db.Batches.Include(x => x.Items).ThenInclude(i => i.Product)
+                                 .Include(x => x.Product) // Include the Product relationship
                                  .SingleAsync(x => x.Id == batchId);
         return Map(batch);
     }
@@ -116,6 +123,7 @@ public class BatchService : IBatchService
     public async Task<BatchResponse> UpdateStatusAsync(long batchId, BatchUpsertDto dto)
     {
         var batch = await _db.Batches.Include(x => x.Items).ThenInclude(i => i.Product)
+                                     .Include(x => x.Product)
                                      .SingleOrDefaultAsync(x => x.Id == batchId)
                     ?? throw new InvalidOperationException("Batch not found");
 
@@ -204,6 +212,7 @@ public class BatchService : IBatchService
     {
         var batch = await _db.Batches
             .Include(b => b.Items).ThenInclude(i => i.Product)
+            .Include(b => b.Product)
             .SingleOrDefaultAsync(b => b.Id == batchId)
             ?? throw new InvalidOperationException("Batch not found");
         return Map(batch);
@@ -211,7 +220,9 @@ public class BatchService : IBatchService
 
     public async Task<IEnumerable<BatchResponse>> GetAllAsync(DateTime? date = null)
     {
-        var q = _db.Batches.Include(b => b.Items).ThenInclude(i => i.Product).AsQueryable();
+        var q = _db.Batches.Include(b => b.Items).ThenInclude(i => i.Product)
+                           .Include(b => b.Product)
+                           .AsQueryable();
         if (date is not null)
         {
             var d = date.Value.Date; var n = d.AddDays(1);
@@ -226,6 +237,7 @@ public class BatchService : IBatchService
         var batch = await _db.Batches
             .Include(b => b.Items)
             .ThenInclude(i => i.Product)
+            .Include(b => b.Product)
             .Where(b => b.Status == BatchStatus.Created)
             .OrderByDescending(b => b.Id)
             .FirstOrDefaultAsync();

@@ -4,3 +4,32 @@ GET {{posapp_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+# Get the latest batch with status "created"
+GET {{posapp_HostAddress}}/api/batches/latest-created
+Accept: application/json
+
+###
+
+# Add item to a batch with status "created"
+POST {{posapp_HostAddress}}/api/batches/1/items
+Content-Type: application/json
+
+{
+  "barcode": "8901234567890",
+  "qty": 2,
+  "unitPrice": 75.00
+}
+
+###
+
+# Login with user credentials
+POST {{posapp_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
