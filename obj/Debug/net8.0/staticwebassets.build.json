@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "KAHuYZr6DYbQYsxRkliRMpnyHkHenlY4xIWJCnlEZu8=",
+  "Source": "posapp",
+  "BasePath": "_content/posapp",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
